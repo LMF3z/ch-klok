@@ -19,11 +19,13 @@ class SettingsScreen extends ConsumerWidget {
     TextEditingController _hoursController = TextEditingController();
     TextEditingController _minutesController = TextEditingController();
     TextEditingController _secondsController = TextEditingController();
+    TextEditingController _incrementController = TextEditingController();
 
     handleApp() async {
       if (_nameController.text.isEmpty ||
           _minutesController.text.isEmpty ||
-          _secondsController.text.isEmpty) {
+          _secondsController.text.isEmpty ||
+          _incrementController.text.isEmpty) {
         showDialog(
           context: context,
           builder: (BuildContext ctx) {
@@ -53,6 +55,7 @@ class SettingsScreen extends ConsumerWidget {
             : int.parse(_hoursController.text),
         minutes: int.parse(_minutesController.text),
         seconds: int.parse(_secondsController.text),
+        increment: int.parse(_incrementController.text),
       );
 
       timerProviderRead.addTimer(newTimer);
@@ -88,12 +91,24 @@ class SettingsScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text("Increment Seconds"),
+                Text("Seconds"),
                 TextFieldTimers(controller: _secondsController),
               ],
             ),
             SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text("Increment seconds"),
+                TextFieldTimers(controller: _incrementController),
+              ],
+            ),
+            SizedBox(height: 10),
             ElevatedButton(onPressed: () => handleApp(), child: Text("Add")),
+            ElevatedButton(
+              onPressed: () => timerProviderRead.deleteAllTimers(),
+              child: Text("delete all"),
+            ),
             SizedBox(height: 10),
 
             Expanded(

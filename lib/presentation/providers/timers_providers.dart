@@ -56,6 +56,20 @@ class TimersProvidersNotifier extends _$TimersProvidersNotifier {
     );
     timerSelectedProviderRead.refreshData();
   }
+
+  Future<void> deleteAllTimers() async {
+    state = const AsyncValue.loading();
+
+    await TimerSharedPref.clearAll();
+
+    refreshData();
+
+    final timerSelectedProviderRead = ref.read(
+      timerSelectedProvidersProvider.notifier,
+    );
+
+    timerSelectedProviderRead.refreshData();
+  }
 }
 
 @riverpod

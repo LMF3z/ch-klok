@@ -4,6 +4,7 @@ class TimerModel {
   final int hours;
   final int minutes;
   final int seconds;
+  final int increment;
   final bool selected;
 
   TimerModel({
@@ -12,6 +13,7 @@ class TimerModel {
     required this.hours,
     required this.minutes,
     required this.seconds,
+    required this.increment,
     this.selected = false,
   });
 
@@ -26,6 +28,7 @@ class TimerModel {
       hours: json['hours'],
       minutes: json['minutes'],
       seconds: json['seconds'],
+      increment: json['increment'],
       selected: json['selected'] ?? false,
     );
   }
@@ -37,6 +40,7 @@ class TimerModel {
       'hours': hours,
       'minutes': minutes,
       'seconds': seconds,
+      'increment': increment,
       'selected': selected,
     };
   }

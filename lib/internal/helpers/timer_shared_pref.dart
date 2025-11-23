@@ -17,6 +17,7 @@ class TimerSharedPref {
       hours: value.hours,
       minutes: value.minutes,
       seconds: value.seconds,
+      increment: value.increment,
     );
 
     timers?.add(modified);
@@ -60,6 +61,7 @@ class TimerSharedPref {
               hours: e.hours,
               minutes: e.minutes,
               seconds: e.seconds,
+              increment: e.increment,
               selected: !e.selected,
             );
           } else {
@@ -69,6 +71,7 @@ class TimerSharedPref {
               hours: e.hours,
               minutes: e.minutes,
               seconds: e.seconds,
+              increment: e.increment,
               selected: false,
             );
           }
@@ -104,8 +107,6 @@ class TimerSharedPref {
     timers?.removeWhere((element) => element.name == value.name);
 
     final pref = await SharedPreferences.getInstance();
-
-    print("value ---------- ${value.name} ${value.selected}");
 
     if (value.selected) {
       await pref.remove(_nameSelectedKey);

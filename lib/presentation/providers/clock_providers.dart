@@ -52,7 +52,7 @@ class ClockNotifier extends _$ClockNotifier {
       totalSeconds: totalSeconds,
       formatTimeString: _getFormattedTime(totalSeconds),
       myTurn: false,
-      incrementSeconds: timerSelectedProviderRef.asData?.value?.seconds ?? 0,
+      incrementSeconds: timerSelectedProviderRef.asData?.value?.increment ?? 0,
     );
   }
 

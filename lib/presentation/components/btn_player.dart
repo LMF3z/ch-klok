@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flame_audio/flame_audio.dart';
 
 import 'package:ch_klok/presentation/providers/clock_providers.dart';
 import 'package:ch_klok/internal/models/index.dart';
@@ -17,6 +18,7 @@ class BtnPlayer extends StatelessWidget {
   final double btnHeight;
 
   final int quarterTurns;
+  final bool flagDown;
 
   const BtnPlayer({
     super.key,
@@ -28,7 +30,12 @@ class BtnPlayer extends StatelessWidget {
     required this.screenSizes,
     required this.btnHeight,
     this.quarterTurns = 0,
+    required this.flagDown,
   });
+
+  void _playSound() async {
+    await FlameAudio.play('move-self.mp3');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +43,16 @@ class BtnPlayer extends StatelessWidget {
       onTap: timerSelected || !playerClockWatch.isRunning
           ? null
           : () {
+              _playSound();
               playerClockRead.pauseTimer(myTurn: false);
               otherPlayerClockRead.startTimer(myTurn: true);
             },
       child: Container(
         width: screenSizes.width,
         height: btnHeight,
-        color: playerClockWatch.isRunning
+        color: flagDown
+            ? Colors.red
+            : playerClockWatch.isRunning
             ? Colors.indigoAccent[700]
             : Colors.grey[600],
         child: Center(

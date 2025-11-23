@@ -21,19 +21,83 @@ class HomeScreen extends ConsumerWidget {
 
     final timerSelectedProviderRef = ref.watch(timerSelectedProvidersProvider);
 
-    final clockProviderWatchPlayerOne = ref.watch(clockProvider("player1"));
-    final clockProviderReadPlayerOne = ref.read(
-      clockProvider("player1").notifier,
-    );
+    final clockPlayerOne = clockProvider("player1");
+    final clockPlayerTwo = clockProvider("player2");
 
-    final clockProviderWatchPlayerTwo = ref.watch(clockProvider("player2"));
-    final clockProviderReadPlayerTwo = ref.read(
-      clockProvider("player2").notifier,
-    );
+    final clockProviderWatchPlayerOne = ref.watch(clockPlayerOne);
+    final clockProviderReadPlayerOne = ref.read(clockPlayerOne.notifier);
+
+    final clockProviderWatchPlayerTwo = ref.watch(clockPlayerTwo);
+    final clockProviderReadPlayerTwo = ref.read(clockPlayerTwo.notifier);
 
     final isPlaying =
         clockProviderWatchPlayerOne.isRunning ||
         clockProviderWatchPlayerTwo.isRunning;
+    final isTimerZero =
+        clockProviderWatchPlayerOne.totalSeconds == 0 ||
+        clockProviderWatchPlayerTwo.totalSeconds == 0;
+
+    handlePauseClock() {
+      if (isPlaying) {
+        clockProviderReadPlayerOne.pauseTimer(
+          myTurn: clockProviderWatchPlayerOne.myTurn,
+          increment: false,
+        );
+        clockProviderReadPlayerTwo.pauseTimer(
+          myTurn: clockProviderWatchPlayerTwo.myTurn,
+          increment: false,
+        );
+        return;
+      }
+
+      if (clockProviderWatchPlayerOne.myTurn) {
+        clockProviderReadPlayerOne.startTimer(myTurn: true);
+      } else {
+        clockProviderReadPlayerTwo.startTimer(myTurn: true);
+      }
+    }
+
+    showTimerOverDialog({required String msg}) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text(msg),
+            content: Text("Are you sure you want to start again?"),
+            actions: <Widget>[
+              TextButton(
+                child: Text("Cancel"),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+              TextButton(
+                child: Text("Confirm"),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          );
+        },
+      );
+    }
+
+    ref.listen(clockPlayerOne, (previous, next) {
+      if (next.totalSeconds == 0 &&
+          timerSelectedProviderRef.asData?.value != null) {
+        showTimerOverDialog(msg: "Player One Time Over");
+        return;
+      }
+    });
+
+    ref.listen(clockPlayerTwo, (previous, next) {
+      if (next.totalSeconds == 0 &&
+          timerSelectedProviderRef.asData?.value != null) {
+        showTimerOverDialog(msg: "Player Two Time Over");
+        return;
+      }
+    });
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -50,6 +114,8 @@ class HomeScreen extends ConsumerWidget {
               screenSizes: screenSizes,
               btnHeight: btnHeight,
               quarterTurns: 2,
+              flagDown:
+                  timerSelectedProviderRef.asData?.value != null && isTimerZero,
             ),
 
             Container(
@@ -60,25 +126,11 @@ class HomeScreen extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   IconButton(
-                    onPressed: () {
-                      if (isPlaying) {
-                        clockProviderReadPlayerOne.pauseTimer(
-                          myTurn: clockProviderWatchPlayerOne.myTurn,
-                          increment: false,
-                        );
-                        clockProviderReadPlayerTwo.pauseTimer(
-                          myTurn: clockProviderWatchPlayerTwo.myTurn,
-                          increment: false,
-                        );
-                        return;
-                      }
-
-                      if (clockProviderWatchPlayerOne.myTurn) {
-                        clockProviderReadPlayerOne.startTimer(myTurn: true);
-                      } else {
-                        clockProviderReadPlayerTwo.startTimer(myTurn: true);
-                      }
-                    },
+                    onPressed: isTimerZero
+                        ? null
+                        : () {
+                            handlePauseClock();
+                          },
                     icon: Visibility(
                       visible: !isPlaying,
                       replacement: Icon(Icons.pause),
@@ -112,6 +164,8 @@ class HomeScreen extends ConsumerWidget {
               timerSelected: timerSelectedProviderRef.asData?.value == null,
               screenSizes: screenSizes,
               btnHeight: btnHeight,
+              flagDown:
+                  timerSelectedProviderRef.asData?.value != null && isTimerZero,
             ),
           ],
         ),
